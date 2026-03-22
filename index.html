@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Montassar Hmidi — CV</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@300;500&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--bg:#020617;
+--primary:#38bdf8;
+--accent:#22c55e;
+--text:#e2e8f0;
+}
+
+body{margin:0;font-family:Inter;background:#020617;color:var(--text);overflow:hidden}
+canvas{position:fixed;z-index:-1}
+
+.container{width:100vw;height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;text-align:center}
+.hidden{display:none}
+h1{color:var(--primary)}
+
+.terminal{background:black;padding:20px;border-radius:12px;width:90%;max-width:900px;font-family:"JetBrains Mono";text-align:left}
+.cursor{display:inline-block;width:8px;background:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:0}}
+
+button{margin-top:30px;padding:12px 25px;border:none;border-radius:20px;background:var(--primary);cursor:pointer;font-weight:600}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;width:100%;max-width:1100px}
+.card{background:#0f172a;padding:20px;border-radius:12px;text-align:left}
+.title{color:var(--primary);margin-bottom:10px}
+
+.lang-switch{position:absolute;top:20px;right:20px;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<div class="lang-switch" onclick="toggleLang()">🌍 FR / EN</div>
+
+<!-- HOME -->
+<div id="home" class="container">
+<h1>&lt; Montassar Hmidi /&gt;</h1>
+<div class="terminal"><span id="terminal"></span><span class="cursor"></span></div>
+<button onclick="goToExp()">OK / ENTER</button>
+<p>(Cliquez sur OK ou appuyez sur ENTER clavier)</p>
+</div>
+
+<!-- EXP -->
+<div id="exp" class="container hidden">
+<h1 id="expTitle"></h1>
+<div class="grid" id="content"></div>
+<button onclick="goHome()">BACK</button>
+</div>
+
+<script>
+let lang = "fr";
+
+const data = {
+fr: {
+terminal: `> Initialisation du profil...\n> Chargement Guidewire...\n> OK`,
+title: "Expériences & Certifications",
+content: `
+<div class='card'><div class='title'>PwC Technology Acceleration Center - Tunisia</div>
+<p>Ingénieur en Informatique | Consultant Technique Guidewire avec le groupe Stellantis Assurance</p>
+<p>Personnalisation des modules Guidewire Digital (CustomerEngage, ProducerEngage, ServiceRepEngage)</p>
+<p>Création de solutions front-end intuitives et réactives (React / Jutro)</p>
+<p>Configurer, personnaliser et étendre ClaimCenter & PolicyCenter (Gosu, PCF)</p>
+<p>Intégration des APIs et systèmes internes aux applications Guidewire Digital</p>
+<p>Personnalisation des portails clients, agents et courtiers pour gestion polices et sinistres</p>
+<p>Débogage de problèmes complexes et collaboration avec l'équipe QA</p>
+</div>
+
+<div class='card'><div class='title'>EMMA42 INC - Freelance</div>
+<p>Analyse des besoins des clients et création de maquettes</p>
+<p>Conception et développement des plateformes web</p>
+<p>Amélioration des plateformes existantes</p>
+</div>
+
+<div class='card'><div class='title'>AI BRIGHT - Stage Paris</div>
+<p>Développement d'une plateforme web pour génération automatique de vidéos sportives</p>
+<p>Technos: Three.js, React, WebRTC, WebSockets, MongoDB, Git, Jira, Blender, 3D, Metaverse</p>
+</div>
+
+<div class='card'><div class='title'>Certifications Guidewire</div>
+<p>Guidewire Certified Associate - InsuranceSuite Developer</p>
+<p>Guidewire Certified Specialist - Digital Configuration</p>
+<p>Guidewire Certified Specialist - EnterpriseEngage Configuration</p>
+<p>Guidewire Certified Specialist - EnterpriseEngage Integration</p>
+<p>Guidewire Certified Specialist - PolicyCenter Configuration</p>
+<p>Guidewire Certified Specialist - ClaimCenter Configuration</p>
+</div>
+`
+},
+en: {
+terminal: `> Initializing profile...\n> Loading Guidewire...\n> OK`,
+title: "Experience & Certifications",
+content: `
+<div class='card'><div class='title'>PwC Technology Acceleration Center - Tunisia</div>
+<p>IT Engineer | Guidewire Technical Consultant with Stellantis Insurance Group</p>
+<p>Customization of Guidewire Digital modules (CustomerEngage, ProducerEngage, ServiceRepEngage)</p>
+<p>Intuitive, reactive front-end solutions (React / Jutro)</p>
+<p>Configure, customize & extend ClaimCenter & PolicyCenter (Gosu, PCF)</p>
+<p>API & internal systems integration into Guidewire Digital applications</p>
+<p>Customer, agent & broker portals for policy & claims management</p>
+<p>Debugging complex issues & collaboration with QA teams</p>
+</div>
+
+<div class='card'><div class='title'>EMMA42 INC - Freelance</div>
+<p>Client needs analysis & mockup creation</p>
+<p>Web platforms design & development</p>
+<p>Enhancement of existing platforms</p>
+</div>
+
+<div class='card'><div class='title'>AI BRIGHT - Internship Paris</div>
+<p>Web platform for automated sports video generation</p>
+<p>Technologies: Three.js, React, WebRTC, WebSockets, MongoDB, Git, Jira, Blender, 3D, Metaverse</p>
+</div>
+
+<div class='card'><div class='title'>Guidewire Certifications</div>
+<p>Guidewire Certified Associate - InsuranceSuite Developer</p>
+<p>Guidewire Certified Specialist - Digital Configuration</p>
+<p>Guidewire Certified Specialist - EnterpriseEngage Configuration</p>
+<p>Guidewire Certified Specialist - EnterpriseEngage Integration</p>
+<p>Guidewire Certified Specialist - PolicyCenter Configuration</p>
+<p>Guidewire Certified Specialist - ClaimCenter Configuration</p>
+</div>
+`
+}
+};
+
+let i = 0;
+function type(){
+const t = data[lang].terminal;
+if(i < t.length){
+document.getElementById("terminal").innerHTML += t.charAt(i);
+i++;
+setTimeout(type,20);
+}
+}
+type();
+
+function render(){
+document.getElementById("expTitle").innerText = data[lang].title;
+document.getElementById("content").innerHTML = data[lang].content;
+}
+
+function toggleLang(){
+lang = lang === "fr" ? "en" : "fr";
+document.getElementById("terminal").innerHTML="";
+i=0;
+type();
+render();
+}
+
+function goToExp(){
+document.getElementById("home").classList.add("hidden");
+document.getElementById("exp").classList.remove("hidden");
+render();
+}
+
+function goHome(){
+document.getElementById("exp").classList.add("hidden");
+document.getElementById("home").classList.remove("hidden");
+}
+
+window.addEventListener("keydown", (e)=>{
+if(e.key === "Enter") goToExp();
+if(e.key === "Backspace") goHome();
+});
+
+const canvas=document.getElementById('bg');
+const ctx=canvas.getContext('2d');
+canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+let p=[];
+for(let i=0;i<50;i++){p.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,dx:Math.random()-0.5,dy:Math.random()-0.5})}
+function anim(){ctx.clearRect(0,0,canvas.width,canvas.height);p.forEach(pt=>{ctx.fillStyle="#38bdf8";ctx.fillRect(pt.x,pt.y,2,2);pt.x+=pt.dx;pt.y+=pt.dy});requestAnimationFrame(anim)}
+anim();
+</script>
+</body>
+</html>
